@@ -1,0 +1,35 @@
+{
+  "request_id": "f3f1b78a-50b5-4691-afe2-b9d820f4d622",
+  "task": "Get the title",
+  "status": "success",
+  "data": {
+    "title": "Example Domain"
+  },
+  "metadata": {
+    "request_id": "f3f1b78a-50b5-4691-afe2-b9d820f4d622",
+    "planner_provider": "mock",
+    "action_count": 3,
+    "duration_ms": 4669,
+    "execution_log": [
+      {
+        "step": 1,
+        "action": "open_url",
+        "status": "success",
+        "duration_ms": 861
+      },
+      {
+        "step": 2,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 1023
+      },
+      {
+        "step": 3,
+        "action": "extract",
+        "status": "success",
+        "duration_ms": 0
+      }
+    ]
+  },
+  "created_at": "2026-03-09T08:13:30Z"
+}

@@ -1,0 +1,69 @@
+{
+  "request_id": "c1c855e2-835b-41a0-b4ee-357032fc7f86",
+  "task": "get me todays stock price from NSE",
+  "status": "success",
+  "data": {
+    "title": "Market Watch - Equity/Stock",
+    "price": 4.86,
+    "rating": 5.0
+  },
+  "metadata": {
+    "request_id": "c1c855e2-835b-41a0-b4ee-357032fc7f86",
+    "planner_provider": "openai",
+    "action_count": 8,
+    "duration_ms": 37173,
+    "execution_log": [
+      {
+        "step": 1,
+        "action": "open_url",
+        "status": "success",
+        "duration_ms": 2040
+      },
+      {
+        "step": 2,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 5019
+      },
+      {
+        "step": 3,
+        "action": "scroll",
+        "status": "success",
+        "duration_ms": 16
+      },
+      {
+        "step": 4,
+        "action": "type",
+        "status": "skipped",
+        "duration_ms": 8011,
+        "detail": "Locator.fill: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"input[name='q']\")\n"
+      },
+      {
+        "step": 5,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 2017
+      },
+      {
+        "step": 6,
+        "action": "click",
+        "status": "skipped",
+        "duration_ms": 8019,
+        "detail": "Locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"role=link[name='NSE Stock']\")\n"
+      },
+      {
+        "step": 7,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 5016
+      },
+      {
+        "step": 8,
+        "action": "extract",
+        "status": "success",
+        "duration_ms": 0
+      }
+    ]
+  },
+  "created_at": "2026-03-09T09:47:48Z"
+}

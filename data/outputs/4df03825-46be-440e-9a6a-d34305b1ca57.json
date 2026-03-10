@@ -1,0 +1,50 @@
+{
+  "request_id": "4df03825-46be-440e-9a6a-d34305b1ca57",
+  "task": "get me the price of boat earphones from amazon.com",
+  "status": "success",
+  "data": {
+    "title": "Sorry! Something went wrong!",
+    "price": null,
+    "rating": null
+  },
+  "metadata": {
+    "request_id": "4df03825-46be-440e-9a6a-d34305b1ca57",
+    "planner_provider": "openai",
+    "action_count": 5,
+    "duration_ms": 21503,
+    "execution_log": [
+      {
+        "step": 1,
+        "action": "open_url",
+        "status": "success",
+        "duration_ms": 331
+      },
+      {
+        "step": 2,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 3013
+      },
+      {
+        "step": 3,
+        "action": "click",
+        "status": "skipped",
+        "duration_ms": 8022,
+        "detail": "Locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"a[title*='Boat Earphones']\")\n"
+      },
+      {
+        "step": 4,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 3022
+      },
+      {
+        "step": 5,
+        "action": "extract",
+        "status": "success",
+        "duration_ms": 0
+      }
+    ]
+  },
+  "created_at": "2026-03-09T09:18:41Z"
+}

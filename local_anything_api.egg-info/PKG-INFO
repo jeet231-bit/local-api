@@ -1,0 +1,57 @@
+Metadata-Version: 2.4
+Name: local-anything-api
+Version: 0.1.0
+Summary: MVP platform that converts natural-language web tasks into programmable APIs.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1.0,>=0.115
+Requires-Dist: httpx<1.0,>=0.27
+Requires-Dist: openai<2.0,>=1.76.0
+Requires-Dist: playwright<2.0,>=1.51
+Requires-Dist: pydantic<3.0,>=2.10
+Requires-Dist: pydantic-settings<3.0,>=2.8
+Requires-Dist: uvicorn[standard]<1.0,>=0.34
+Provides-Extra: dev
+Requires-Dist: pytest<9.0,>=8.3; extra == "dev"
+Requires-Dist: pytest-asyncio<1.0,>=0.26; extra == "dev"
+
+# Local Anything API Platform
+
+Local Anything API Platform is an MVP backend that turns a natural-language task into a structured browser automation flow, executes it with Playwright, and returns structured JSON through FastAPI.
+
+## MVP capabilities
+
+- Accept a task request over HTTP.
+- Build a planner prompt for an LLM provider.
+- Validate a structured action plan.
+- Execute supported browser actions with Playwright.
+- Extract requested fields into JSON.
+- Return consistent success and error payloads.
+
+## Supported actions
+
+- `open_url`
+- `type`
+- `click`
+- `press_key`
+- `scroll`
+- `wait`
+- `extract`
+
+## Quick start
+
+1. Create a virtual environment and install dependencies.
+2. Install Playwright browsers with `playwright install`.
+3. Copy `.env.example` to `.env` and fill in values.
+4. Run the API with `uvicorn src.main:app --reload`.
+
+## API overview
+
+- `GET /health` returns service health.
+- `POST /api/v1/tasks/execute` accepts a natural-language task request.
+
+## Notes
+
+- The default planner provider is `mock` so the app can run locally without an API key.
+- Set `PLANNER_PROVIDER=openai` and provide `OPENAI_API_KEY` to use OpenAI planning.
+- The extraction module is intentionally generic and heuristic-based for the MVP.
