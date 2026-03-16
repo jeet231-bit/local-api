@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Anything API</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --border: #2a2d3a;
+    --text: #e4e4e7; --muted: #8b8d98; --accent: #6366f1;
+    --accent-hover: #818cf8; --success: #22c55e; --error: #ef4444;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+  }
+  /* ── layout ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+  header { text-align: center; margin-bottom: 2.5rem; }
+  header h1 { font-size: 1.6rem; font-weight: 700; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); font-size: .9rem; margin-top: .4rem; }
+
+  /* ── card ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .card h2 { font-size: 1rem; margin-bottom: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+  /* ── form ── */
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .3rem; }
+  input, textarea, select {
+    width: 100%; padding: .65rem .8rem; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: .9rem; outline: none; transition: border .15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-full { margin-bottom: 1rem; }
+
+  /* ── button ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .7rem 1.6rem; border: none; border-radius: 6px;
+    font-size: .9rem; font-weight: 600; cursor: pointer; transition: background .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-sm { padding: .4rem .8rem; font-size: .78rem; }
+  .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  /* ── status ── */
+  .status-bar {
+    display: none; padding: .8rem 1rem; border-radius: 6px; margin-bottom: 1rem;
+    font-size: .85rem; align-items: center; gap: .5rem;
+  }
+  .status-bar.running { display: flex; background: #1e293b; color: #93c5fd; }
+  .status-bar.done    { display: flex; background: #052e16; color: var(--success); }
+  .status-bar.error   { display: flex; background: #450a0a; color: var(--error); }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid currentColor; border-top-color: transparent;
+    border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── result ── */
+  .result-panel { display: none; }
+  .result-panel.visible { display: block; }
+  pre {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 1rem; overflow-x: auto; font-size: .82rem; line-height: 1.55;
+    max-height: 400px; overflow-y: auto;
+  }
+  .tabs { display: flex; gap: .5rem; margin-bottom: .8rem; }
+  .tab {
+    padding: .35rem .8rem; border-radius: 5px; font-size: .8rem; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── history ── */
+  .history-list { list-style: none; }
+  .history-item {
+    display: flex; align-items: center; gap: .8rem; padding: .7rem .8rem;
+    border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item:hover { background: rgba(99,102,241,.08); }
+  .history-item .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .history-item .dot.success { background: var(--success); }
+  .history-item .dot.error   { background: var(--error); }
+  .history-item .task-text { flex: 1; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-item .meta { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+  .empty { color: var(--muted); font-size: .85rem; text-align: center; padding: 1.5rem 0; }
+
+  /* ── execution log ── */
+  .log-steps { display: flex; flex-direction: column; gap: .4rem; }
+  .log-step {
+    display: flex; align-items: center; gap: .6rem; font-size: .82rem;
+    padding: .4rem .6rem; background: var(--bg); border-radius: 5px;
+  }
+  .log-step .step-num { color: var(--muted); min-width: 2rem; }
+  .log-step .step-action { font-weight: 600; min-width: 6rem; }
+  .log-step .step-status { margin-left: auto; }
+  .log-step .step-status.success { color: var(--success); }
+  .log-step .step-time { color: var(--muted); min-width: 4.5rem; text-align: right; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><span>Local Anything</span> API Platform</h1>
+    <p>Convert any web interaction into a programmable API</p>
+  </header>
+
+  <!-- ── Task Form ── -->
+  <div class="card">
+    <h2>New Task</h2>
+    <form id="taskForm">
+      <div class="form-full">
+        <label for="task">Task Description</label>
+        <textarea id="task" placeholder='e.g. "Get the price and rating of Sony headphones from Amazon"' rows="2"></textarea>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="startUrl">Start URL <span style="color:var(--muted)">(optional)</span></label>
+          <input id="startUrl" type="url" placeholder="https://www.amazon.com">
+        </div>
+        <div>
+          <label for="extractFields">Extract Fields <span style="color:var(--muted)">(comma-separated)</span></label>
+          <input id="extractFields" placeholder="title, price, rating">
+        </div>
+      </div>
+      <div class="form-full">
+        <label for="selectorOverride">Manual Selector Override <span style="color:var(--muted)">(optional, e.g. a[href*='sony'])</span></label>
+        <input id="selectorOverride" placeholder="e.g. a[href*='sony']">
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="provider">Planner</label>
+          <select id="provider">
+            <option value="">Default (from .env)</option>
+            <option value="openai">OpenAI</option>
+            <option value="mock">Mock (no LLM)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:end;">
+          <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%">
+            Run Task
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── Status ── -->
+  <div id="statusBar" class="status-bar">
+    <div class="spinner" id="statusSpinner"></div>
+    <span id="statusText"></span>
+  </div>
+
+  <!-- ── Result ── -->
+  <div id="resultPanel" class="card result-panel">
+    <h2>Result</h2>
+    <div class="tabs">
+      <div class="tab active" data-tab="data">Extracted Data</div>
+      <div class="tab" data-tab="log">Execution Log</div>
+      <div class="tab" data-tab="raw">Raw JSON</div>
+    </div>
+    <div id="tabData"><pre id="dataOutput"></pre></div>
+    <div id="tabLog" style="display:none"><div class="log-steps" id="logOutput"></div></div>
+    <div id="tabRaw" style="display:none"><pre id="rawOutput"></pre></div>
+  </div>
+
+  <!-- ── History ── -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
+      <h2 style="margin:0">History</h2>
+      <button class="btn btn-ghost btn-sm" id="refreshHistory">Refresh</button>
+    </div>
+    <ul class="history-list" id="historyList">
+      <li class="empty">No tasks yet</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const API = '/api/v1/tasks';
+
+// ── tabs ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    $('#tabData').style.display = tab.dataset.tab === 'data' ? '' : 'none';
+    $('#tabLog').style.display  = tab.dataset.tab === 'log'  ? '' : 'none';
+    $('#tabRaw').style.display  = tab.dataset.tab === 'raw'  ? '' : 'none';
+  });
+});
+
+// ── form submit ──
+$('#taskForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const task = $('#task').value.trim();
+  if (!task) return;
+
+  const body = { task };
+  const url = $('#startUrl').value.trim();
+  if (url) body.start_url = url;
+  const fields = $('#extractFields').value.trim();
+  if (fields) body.extract_fields = fields.split(',').map(f => f.trim()).filter(Boolean);
+
+  const prov = $('#provider').value;
+  if (prov) body.planner_provider = prov;
+
+  const selectorOverride = $('#selectorOverride').value.trim();
+  if (selectorOverride) body.selector_override = selectorOverride;
+
+  setStatus('running', 'Running task\u2026 browser is working');
+  $('#submitBtn').disabled = true;
+  $('#resultPanel').classList.remove('visible');
+
+  try {
+    const res = await fetch(`${API}/execute`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus('error', `Error: ${data.message || data.error_type || res.statusText}`);
+      return;
+    }
+    showResult(data);
+    setStatus('done', `Done in ${(data.metadata.duration_ms / 1000).toFixed(1)}s \u2014 ${data.metadata.action_count} actions`);
+    loadHistory();
+  } catch (err) {
+    setStatus('error', `Network error: ${err.message}`);
+  } finally {
+    $('#submitBtn').disabled = false;
+  }
+});
+
+function setStatus(type, msg) {
+  const bar = $('#statusBar');
+  bar.className = 'status-bar ' + type;
+  $('#statusSpinner').style.display = type === 'running' ? '' : 'none';
+  $('#statusText').textContent = msg;
+}
+
+function showResult(resp) {
+  $('#resultPanel').classList.add('visible');
+  $('#dataOutput').textContent = JSON.stringify(resp.data, null, 2);
+  $('#rawOutput').textContent  = JSON.stringify(resp, null, 2);
+
+  const log = resp.metadata.execution_log || [];
+  let html = '';
+  for (const s of log) {
+    html += `<div class="log-step">
+      <span class="step-num">#${s.step}</span>
+      <span class="step-action">${esc(s.action)}</span>
+      <span class="step-status ${s.status === 'success' ? 'success' : ''}">${s.status}</span>
+      <span class="step-time">${s.duration_ms}ms</span>
+    </div>`;
+  }
+  $('#logOutput').innerHTML = html || '<div class="empty">No log entries</div>';
+}
+
+// ── history ──
+async function loadHistory() {
+  try {
+    const res = await fetch(`${API}/history?limit=30`);
+    const items = await res.json();
+    const list = $('#historyList');
+    if (!items.length) { list.innerHTML = '<li class="empty">No tasks yet</li>'; return; }
+    list.innerHTML = items.map(it => `
+      <li class="history-item" data-id="${esc(it.request_id)}">
+        <div class="dot ${it.status === 'success' ? 'success' : 'error'}"></div>
+        <span class="task-text">${esc(it.task)}</span>
+        <span class="meta">${esc(it.metadata?.planner_provider || '')} &middot; ${it.metadata?.duration_ms || 0}ms &middot; ${esc(it.created_at || '')}</span>
+      </li>
+    `).join('');
+    list.querySelectorAll('.history-item').forEach(li => {
+      li.addEventListener('click', () => loadHistoryItem(li.dataset.id));
+    });
+  } catch (e) { /* ignore */ }
+}
+
+async function loadHistoryItem(id) {
+  try {
+    const res = await fetch(`${API}/history/${encodeURIComponent(id)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    showResult(data);
+    $('#resultPanel').classList.add('visible');
+    setStatus('done', `Showing saved result \u2014 ${data.metadata?.action_count || 0} actions`);
+  } catch (e) { /* ignore */ }
+}
+
+$('#refreshHistory').addEventListener('click', loadHistory);
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s ?? '');
+  return d.innerHTML;
+}
+
+// initial load
+loadHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "request_id": "a41e1928-de92-4ba7-8c85-a8354e216ec3",
+  "task": "get title and price of first product when searching sony headphones on amazon",
+  "status": "success",
+  "data": {
+    "title": "Amazon.com. Spend less. Smile more.",
+    "price": 50,
+    "rating": null
+  },
+  "metadata": {
+    "request_id": "a41e1928-de92-4ba7-8c85-a8354e216ec3",
+    "planner_provider": "openai",
+    "action_count": 7,
+    "duration_ms": 32673,
+    "execution_log": [
+      {
+        "step": 1,
+        "action": "open_url",
+        "status": "success",
+        "duration_ms": 1026
+      },
+      {
+        "step": 2,
+        "action": "type",
+        "status": "success",
+        "duration_ms": 1587
+      },
+      {
+        "step": 3,
+        "action": "click",
+        "status": "skipped",
+        "duration_ms": 8020,
+        "detail": "Locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"input[aria-label='Search']\")\n"
+      },
+      {
+        "step": 4,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 3018
+      },
+      {
+        "step": 5,
+        "action": "click",
+        "status": "skipped",
+        "duration_ms": 8017,
+        "detail": "Locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"a[title='Sony WH-1000XM4 Wireless Noise Cancelling Overhead Headphones']\")\n"
+      },
+      {
+        "step": 6,
+        "action": "wait",
+        "status": "success",
+        "duration_ms": 3019
+      },
+      {
+        "step": 7,
+        "action": "extract",
+        "status": "success",
+        "duration_ms": 0
+      }
+    ]
+  },
+  "created_at": "2026-03-09T09:27:10Z"
+}
